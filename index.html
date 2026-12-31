@@ -578,6 +578,18 @@
   }
   #srcbox .addrow button:hover { background: rgba(255, 180, 90, 0.38); }
   /* tag chips: the label searches, the x removes */
+  /* Same chips inside the television's menu, which is a separate panel with
+     its own scale. */
+  #mbody .chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 12px 3px; }
+  #mbody .chip {
+    display: flex; align-items: center;
+    border-radius: 999px; padding: 4px 10px;
+    background: rgba(255, 180, 90, 0.16); color: #ffc878;
+    font-size: 12px; line-height: 1.1; cursor: pointer;
+  }
+  #mbody .chip:hover { background: rgba(255, 180, 90, 0.3); }
+  #mbody .chip.on { background: rgba(255, 180, 90, 0.42); color: #fff3df; }
+
   #srcbox .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 15px 2px; }
   #srcbox .chip {
     display: flex; align-items: center; gap: 5px;
@@ -898,7 +910,7 @@
   // Press E to switch at any time.
   // Bumped on every change. The page compares this with the copy on the
   // server, so a stale cache is detected rather than guessed at.
-  var BUILD = "2026-12-31.107";
+  var BUILD = "2026-12-31.108";
 
   // Ships as "live". Lively does not forward the E key to a wallpaper, so a
   // build left in "edit" is inert for everyone who installs it: regions draw
@@ -1613,6 +1625,16 @@
   var srcStack = ["root"];
   var browseQuery = "", browseResults = null, browseFailed = false;
   var tvQuery = "", tvResults = null, tvFailed = false;
+  // Each is a ready-made Radio Browser filter rather than a genre tag, for
+  // the reason given where they are drawn.
+  var TV_FILTERS = [
+    { label: "English",  q: "language=english" },
+    { label: "News",     q: "tag=news" },
+    { label: "Music",    q: "tag=pop" },
+    { label: "UK",       q: "countrycode=GB" },
+    { label: "US",       q: "countrycode=US" },
+    { label: "Popular",  q: "offset=0" }
+  ];
   var randomBusy = false, randomNote = "";
 
   // The viewer's tag shortcuts. Seeded with a few that suit the room, then
@@ -3941,7 +3963,6 @@
       // nothing, so both sit at the top.
       body.appendChild(row("Brightness", function () { menuGo("brightness"); }, true));
       body.appendChild(row("Sounds", function () { menuGo("sounds"); }, true));
-      body.appendChild(el("div", "note", "The radio is set from the radio itself."));
 
     } else if (view === "brightness") {
       body.appendChild(sliderBlock({
@@ -4047,16 +4068,18 @@
       q2.value = tvQuery;
       q2.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
       var gb = el("button", null, "Go");
+      // A chip hands over a ready-made filter; anything typed is a name.
       function runTv(term) {
         tvQuery = term;
         tvResults = null;
         menuRender();
-        rbSearch("codec=" + encodeURIComponent("AAC,H.264") +
-                 "&name=" + encodeURIComponent(term), function (list) {
-          tvResults = list || [];
-          tvFailed = !list;
-          menuRender();
-        });
+        var filter = /=/.test(term) ? term : "name=" + encodeURIComponent(term);
+        rbSearch("codec=" + encodeURIComponent("AAC,H.264") + "&" + filter,
+          function (list) {
+            tvResults = list || [];
+            tvFailed = !list;
+            menuRender();
+          });
       }
       gb.addEventListener("click", function (ev) { ev.stopPropagation(); runTv(q2.value.trim()); });
       q2.addEventListener("keydown", function (ev) {
@@ -4066,16 +4089,31 @@
       sr2.appendChild(q2); sr2.appendChild(gb);
       body.appendChild(sr2);
 
+      // Deliberately not genre tags. In this slice of the database the
+      // commonest tags are radio-network names -- most video entries are
+      // radio stations that happen to carry a video codec -- so language and
+      // country separate them far better than genre does.
+      var chips = el("div", "chips");
+      TV_FILTERS.forEach(function (f) {
+        var chip = el("div", "chip" + (tvQuery === f.q ? " on" : ""));
+        chip.appendChild(el("span", "lbl", f.label));
+        chip.addEventListener("click", function (ev) { ev.stopPropagation(); runTv(f.q); });
+        chips.appendChild(chip);
+      });
+      body.appendChild(chips);
+
       if (tvResults === null && tvQuery) {
         body.appendChild(el("div", "note", "Searching\u2026"));
       } else if (tvFailed) {
         body.appendChild(el("div", "note", "Couldn't reach the channel directory."));
       } else if (!tvQuery) {
         body.appendChild(el("div", "note",
-          "Search by name. Star a channel to keep it. Only channels that " +
-          "carry video are listed."));
+          "Pick a filter above or search by name. Star a channel to keep it. " +
+          "Only channels that carry video are listed, and most of those are " +
+          "news or music."));
       } else if (!tvResults.length) {
-        body.appendChild(el("div", "note", "Nothing found for \u201c" + tvQuery + "\u201d."));
+        var shown = /=/.test(tvQuery) ? "that filter" : "\u201c" + tvQuery + "\u201d";
+        body.appendChild(el("div", "note", "Nothing found for " + shown + "."));
       } else {
         tvResults.forEach(function (st) {
           var name = (st.name || "Channel").trim().slice(0, 40);
