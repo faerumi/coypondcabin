@@ -1,0 +1,17 @@
+# Source media that never belongs in the repo. The exports in assets/ are
+# what the page loads; these are the originals they came from and they are
+# large enough to hit GitHub's 100 MiB per-file wall.
+*.wav
+*.avi
+*.mov
+*.clip
+*.psd
+
+# Windows and macOS litter
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local scratch
+/temp/
+/_to_delete/

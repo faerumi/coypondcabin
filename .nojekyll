@@ -1,0 +1,4 @@
+# This file tells GitHub Pages not to run Jekyll.
+# Without it, Jekyll skips files whose names start with _ or . and
+# files containing # or ~, so some clips would 404 on the live site
+# while working perfectly on localhost.
