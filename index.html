@@ -898,7 +898,7 @@
   // Press E to switch at any time.
   // Bumped on every change. The page compares this with the copy on the
   // server, so a stale cache is detected rather than guessed at.
-  var BUILD = "2026-12-31.105";
+  var BUILD = "2026-12-31.106";
 
   // Ships as "live". Lively does not forward the E key to a wallpaper, so a
   // build left in "edit" is inert for everyone who installs it: regions draw
@@ -2611,6 +2611,7 @@
 
   function tvPlay(i) {
     tvBroadcastOn = null;
+    tvEverPlayed = true;
     markEmbed(false);
     clearInterval(freezeTimer);
     stopStationSearch("TV switched on");
@@ -2631,6 +2632,10 @@
   // clip path: a broadcast never ends, so it must not advance, and a failure
   // here says something specific rather than skipping to the next clip.
   var tvBroadcastOn = null;
+  // Whether anything has been on the television yet in this page's life.
+  // A reload wipes it, which is the point: a fresh start has nothing to
+  // resume, so it begins somewhere rather than nowhere.
+  var tvEverPlayed = false;
   // The channel object on air and how it was chosen. "fav" means it came from
   // the saved list, so Next walks that list; "random" means it came from the
   // whole directory, so Next draws again. Without this, Next after a random
@@ -2640,6 +2645,7 @@
   // whether the channel was picked from a menu or reached with Next.
   var ytCurrent = null, twCurrent = null;
   function tvBroadcast(b, origin) {
+    tvEverPlayed = true;
     markEmbed(false);
     currentBroadcast = b;
     if (origin) { broadcastOrigin = origin; }
@@ -2848,6 +2854,7 @@
 
   // what: {list: uploadsId} or {video: id}
   function tvYouTube(what) {
+    tvEverPlayed = true;
     ytCurrent = what;
     ytSavePosition();                 // remember where we were before leaving
     ytShow();
@@ -3023,6 +3030,7 @@
 
 
   function tvTwitch(channel) {
+    tvEverPlayed = true;
     twCurrent = channel;
     tvFromMenu = false;
     if (tvSource === "youtube") { ytSavePosition(); }
@@ -3235,7 +3243,18 @@
       tvShell.classList.add("on");
       twitchPlayer.play();
       console.log("tv: on (twitch)");
-    } else { tvPlay(tvIdx); }
+    } else if (tvBroadcastOn && currentBroadcast) {
+      tvBroadcast(currentBroadcast, broadcastOrigin);
+    } else if (tvEverPlayed) {
+      tvPlay(tvIdx);                       // pick up where it left off
+    } else {
+      // Nothing has played since the page loaded, so there is nothing to
+      // resume. Starting at clip zero meant landing on whatever happens to
+      // be first -- and on a blank slate that could be a clip the viewer had
+      // unticked, which looked like the TV simply not working.
+      console.log("tv: first switch-on, starting at random");
+      tvRandom(true);
+    }
   }
   tvEl.addEventListener("playing", function () {
     tvFails = 0; clearTimeout(tvEl._stall);
