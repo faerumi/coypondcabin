@@ -898,7 +898,7 @@
   // Press E to switch at any time.
   // Bumped on every change. The page compares this with the copy on the
   // server, so a stale cache is detected rather than guessed at.
-  var BUILD = "2026-12-31.106";
+  var BUILD = "2026-12-31.107";
 
   // Ships as "live". Lively does not forward the E key to a wallpaper, so a
   // build left in "edit" is inert for everyone who installs it: regions draw
@@ -3278,6 +3278,19 @@
     }
     tvNext();
   });
+  // Not every engine fires "ended" reliably -- some simply pause on the last
+  // frame -- and a wallpaper that quietly stops after one clip looks broken
+  // with no way to tell why. This watches the clock instead of trusting the
+  // event, so the rotation carries on either way.
+  setInterval(function () {
+    if (!tvOn || tvBroadcastOn || tvSource !== "clips") { return; }
+    if (!tvEl.paused || !tvEl.duration || !isFinite(tvEl.duration)) { return; }
+    if (tvEl.currentTime <= 0) { return; }            // never started
+    if (tvEl.duration - tvEl.currentTime > 0.75) { return; }   // paused on purpose
+    console.warn("tv: clip finished without an 'ended' event - rolling on");
+    tvNext();
+  }, 1000);
+
   tvEl.addEventListener("error", function () {
     // Swapping .src aborts the previous load and can fire this event with no
     // actual error attached. Acting on that was what made Random advance by
