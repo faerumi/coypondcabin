@@ -1,6 +1,6 @@
 # Coy Pond Cabin
 
-Interactive art that can be used as a desktop background or in-browser. Dedicated to [Mohan_Coy](https://www.twitch.tv/mohan_coy) and the Coy Pond
+Interactive art that can be used as a desktop background or [in-browser](https://faerumi.github.io/coypondcabin/). Dedicated to [Mohan_Coy](https://www.twitch.tv/mohan_coy) and the Coy Pond
 
 ![cabin](assets/preview.png)
 
