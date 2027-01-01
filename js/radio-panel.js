@@ -354,6 +354,8 @@
   function dragScroll(el) {
     var down = false, startY = 0, startTop = 0, moved = 0;
     el.addEventListener("pointerdown", function (ev) {
+      var box = el.getBoundingClientRect();
+      if (ev.clientX > box.left + el.clientWidth) { down = false; return; }
       down = true; moved = 0;
       startY = ev.clientY;
       startTop = el.scrollTop;
@@ -361,7 +363,7 @@
     el.addEventListener("pointermove", function (ev) {
       if (!down) { return; }
       var dy = ev.clientY - startY;
-      if (Math.abs(dy) > 3) {
+      if (Math.abs(dy) > 9) {
         moved = Math.abs(dy);
         el.classList.add("grabbing");
         el.scrollTop = startTop - dy;
@@ -373,7 +375,7 @@
     el.addEventListener("pointerleave", end);
     el.addEventListener("pointercancel", end);
     el.addEventListener("click", function (ev) {
-      if (moved > 6) { ev.stopPropagation(); ev.preventDefault(); moved = 0; }
+      if (moved > 12) { ev.stopPropagation(); ev.preventDefault(); moved = 0; }
     }, true);
     el.addEventListener("wheel", function (ev) {
       el.scrollTop += ev.deltaY;

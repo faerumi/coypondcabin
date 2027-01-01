@@ -33,11 +33,7 @@ Windows may say it protected your PC, because the script came from the
 internet rather than a shop. Click **More info**, then **Run anyway**.
 `setup-cabin.ps1` is plain text you can read in Notepad first.
 
-Lively is free and open source. There are paid look-alikes on the Microsoft
-Store — the real one costs nothing.
-
-What you install is small: a loader that points at the hosted page. The cabin
-itself stays on the web, so you get updates without reinstalling anything.
+Lively is free and open source. 
 
 #### Already have Lively?
 

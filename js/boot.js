@@ -139,3 +139,27 @@
   if (video.readyState >= 2) { hideFallback(); }
   var p = video.play();
   if (p && p.catch) { p.catch(function () {}); }
+
+  (function debugOverlay() {
+    if (location.search.indexOf("debug") < 0) { return; }
+    var box = document.createElement("div");
+    box.id = "debuglog";
+    document.body.appendChild(box);
+    var lines = [];
+    function add(kind, args) {
+      var text = Array.prototype.map.call(args, function (a) {
+        if (a && a.message) { return a.message; }
+        return typeof a === "object" ? JSON.stringify(a) : String(a);
+      }).join(" ");
+      lines.push(kind + "  " + text);
+      if (lines.length > 18) { lines.shift(); }
+      box.textContent = lines.join("\n");
+    }
+    ["log", "warn", "error"].forEach(function (k) {
+      var was = console[k];
+      console[k] = function () { add(k, arguments); was.apply(console, arguments); };
+    });
+    window.addEventListener("error", function (ev) { add("crash", [ev.message]); });
+    window.addEventListener("unhandledrejection", function (ev) { add("reject", [ev.reason]); });
+    add("log", ["debug overlay on - build " + BUILD]);
+  })();

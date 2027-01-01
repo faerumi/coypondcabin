@@ -73,3 +73,19 @@
     border-color: #ffc06a;
     background-color: rgba(30, 20, 14, 0.85);
   }
+
+  #debuglog {
+    position: fixed;
+    left: 10px; bottom: 10px;
+    z-index: 30;
+    max-width: 46vw; max-height: 42vh;
+    overflow: hidden;
+    padding: 9px 11px;
+    font: 12px/1.45 ui-monospace, Consolas, monospace;
+    color: #cfe8c0;
+    background: rgba(8, 10, 8, 0.86);
+    border: 1px solid rgba(160, 220, 140, 0.35);
+    border-radius: 5px;
+    white-space: pre-wrap;
+    pointer-events: none;
+  }

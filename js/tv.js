@@ -38,11 +38,12 @@
     // ours simply takes the player's corner. Twitch offers no such option,
     // so ours is centred on where their control bar draws fullscreen.
     if (onYt) {
-      var ySize = Math.max(22, Math.min(64, Math.round(fb.height / k * 0.2)));
+      var ySize = Math.max(22, Math.min(64, Math.round(fb.height / k * 0.18)));
+      var clearBar = Math.max(24, Math.round(fb.height / k * 0.055));
       btn.style.width = ySize + "px";
       btn.style.height = ySize + "px";
-      btn.style.right = Math.round(cornerRight) + "px";
-      btn.style.bottom = Math.round(cornerBottom) + "px";
+      btn.style.right = Math.round(cornerRight + ySize * 0.2) + "px";
+      btn.style.bottom = Math.round(cornerBottom + clearBar) + "px";
       return;
     }
 
@@ -471,7 +472,10 @@
     clearTimeout(ytTimer);
     ytTimer = setTimeout(function () {
       var st = ytPlayer && ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
-      if (st === 1 || st === 3) { return; }
+      var at = 0;
+      try { at = ytPlayer && ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0; } catch (err) {}
+      if (st === 1 || st === 3 || at > 0) { return; }
+      if (Date.now() - lastFsChange < 5000) { ytWatch(what); return; }
       console.warn("youtube: nothing started (state " + st + ")",
                    what.list ? "list " + what.list : "video " + what.video);
       if (what.list) {
