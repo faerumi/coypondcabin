@@ -2,7 +2,8 @@
 
   var srcStack = ["root"];
 
-  var randomBusy = false, randomNote = "";
+  var randomBusy = false, randomNote = "", stationFail = "";
+  var POPULAR_STATIONS = "Popular Stations";
 
   function srcRow(label, opts) {
     opts = opts || {};
@@ -78,8 +79,9 @@
       var cur = (!onTracks && radioOn) ? currentStation : null;
       if (srcSection("current", "Current Station", body)) {
         if (!cur) {
-          body.appendChild(el("div", "note", "Nothing playing."));
+          body.appendChild(el("div", "note", stationFail || "Nothing playing."));
         } else {
+          stationFail = "";
           var inList = channels.soma.some(function (q2) { return q2.url === cur.url; });
           var cd = srcRow(cur.label, { now: true });
           var cstar = el("span", "star" + (inList ? " on" : ""), inList ? "\u2605" : "\u2606");
@@ -134,6 +136,11 @@
         mark: randomBusy ? "\u2026" : ""
       }));
       if (randomNote) { body.appendChild(el("div", "note", randomNote)); }
+
+      body.appendChild(srcRow("Station Library", {
+        mark: "\u203a",
+        onClick: function () { srcGo("library"); }
+      }));
 
 
       var showFavs = channels.soma.length
@@ -203,10 +210,6 @@
       });
 
 
-      body.appendChild(srcRow("Station Library", {
-        mark: "\u203a",
-        onClick: function () { srcGo("library"); }
-      }));
       return;
     }
 
@@ -222,33 +225,10 @@
         body.appendChild(el("div", "note", "Loading the library\u2026"));
         return;
       }
-      body.appendChild(el("div", "note",
-        library.radio.length + " English stations, sorted into categories."));
-
-      if (srcSection("picked", "Picked Stations", body)) {
-        SOMA_PRESETS.forEach(function (st) {
-          var fav = channels.soma.some(function (q) { return q.url === st.url; });
-          var playing = currentStation && currentStation.url === st.url;
-          var pr = srcRow(st.label, {
-            now: playing,
-            onClick: function () {
-              playStation({ label: st.label, url: st.url, alts: [st.url] });
-              srcRender();
-            }
-          });
-          var pstar = el("span", "star" + (fav ? " on" : ""), fav ? "\u2605" : "\u2606");
-          pstar.title = fav ? "In your favourites" : "Add to favourites";
-          pstar.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            if (fav) { return; }
-            channels.soma.push({ label: st.label, url: st.url, alts: [st.url] });
-            saveChannels();
-            srcRender();
-          });
-          pr.insertBefore(pstar, pr.firstChild);
-          body.appendChild(pr);
-        });
-      }
+      body.appendChild(srcRow(POPULAR_STATIONS, {
+        mark: String(SOMA_PRESETS.length),
+        onClick: function () { srcCat = POPULAR_STATIONS; srcGo("libcat"); }
+      }));
 
       LIB_CAT_ORDER.forEach(function (c) {
         var n = libInCat("radio", c).length;
@@ -262,6 +242,30 @@
     }
 
     if (view === "libcat") {
+      if (srcCat === POPULAR_STATIONS) {
+        SOMA_PRESETS.forEach(function (st) {
+          var pfav = channels.soma.some(function (q) { return q.url === st.url; });
+          var pr = srcRow(st.label, {
+            now: currentStation && currentStation.url === st.url,
+            onClick: function () {
+              playStation({ label: st.label, url: st.url, alts: [st.url] });
+              srcRender();
+            }
+          });
+          var pstar = el("span", "star" + (pfav ? " on" : ""), pfav ? "\u2605" : "\u2606");
+          pstar.title = pfav ? "In your favourites" : "Add to favourites";
+          pstar.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (pfav) { return; }
+            channels.soma.push({ label: st.label, url: st.url, alts: [st.url] });
+            saveChannels();
+            srcRender();
+          });
+          pr.insertBefore(pstar, pr.firstChild);
+          body.appendChild(pr);
+        });
+        return;
+      }
       var inCat = libInCat("radio", srcCat);
       if (!inCat.length) {
         body.appendChild(el("div", "note", "Nothing here."));
@@ -330,7 +334,7 @@
     }
   }
 
-  function srcGo(v) { randomNote = ""; srcStack.push(v); srcRender(); }
+  function srcGo(v) { randomNote = ""; stationFail = ""; srcStack.push(v); srcRender(); }
   var srcCat = "";
 
   function openSrcBoxAt(view) {

@@ -103,7 +103,7 @@
   var lastFsChange = 0;
   document.addEventListener("fullscreenchange", function () {
     lastFsChange = Date.now();
-    document.body.classList.toggle("fs", !!document.fullscreenElement);
+    document.body.classList.toggle("fs", document.fullscreenElement === tvShell);
     placeTvScreen();
   });
 
@@ -302,7 +302,7 @@
     btn.addEventListener("pointerdown", function (ev) {
       ev.stopPropagation();
       ev.preventDefault();
-      if (document.fullscreenElement) {
+      if (document.fullscreenElement === tvShell) {
         document.exitFullscreen();
         return;
       }
@@ -894,7 +894,7 @@
   }
 
   setTimeout(checkForUpdate, 20000);
-  setInterval(checkForUpdate, 12 * 60 * 60 * 1000);
+  setInterval(checkForUpdate, 60 * 60 * 1000);
 
   var DIM_STORE = "cottage.brightness.v1";
   var MAX_DIM = 0.88;

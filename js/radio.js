@@ -196,7 +196,7 @@
       try { streamEl.pause(); streamEl.removeAttribute("src"); streamEl.load(); } catch (e) {}
       console.warn("station: the random pick would not play - " + why);
       if (srcOpen) {
-        randomNote = "That one didn't respond. Try again?";
+        stationFail = "That one didn't respond. Try again?";
         srcRender();
       } else {
         showToast("radio-station", "That one didn't respond. Try again?");

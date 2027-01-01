@@ -1,36 +1,71 @@
 # Coy Pond Cabin
 
-An interactive animated wallpaper dedicated to the Coy Pond.
+Interactive art that can be used as a desktop background or in-browser. Dedicated to [Mohan_Coy](https://www.twitch.tv/mohan_coy) and the Coy Pond
 
-![the cabin](assets/backdrop.jpg)
+![cabin](assets/preview.png)
 
-## Install it
+## Set it up
 
-**1. Download [coy-pond-cabin-setup.zip](coy-pond-cabin-setup.zip)** and extract it.
+If you want to use it as your desktop background, I have a script you can run for speedy setup. See the section below 'Make it your desktop background'.
 
-**2. Double-click `Install Coy Pond Cabin.bat`.**
+### I just want to run it in-browser
 
-It installs [Lively Wallpaper](https://github.com/rocksdanister/lively) if you
-don't have it, adds the cabin, and opens Lively. Click the **Coy Pond Cabin**
-tile and you're done.
+**[Open this](https://faerumi.github.io/coypondcabin/)** in any browser.
 
-Windows may warn that it protected your PC, because the script came from the
-internet. Click **More info** then **Run anyway**. The script is plain text
-you can read in Notepad first if you want to validate it.
+Use the fullscreen button in the top corner, or press **F11**, to lose the
+browser's edges.
+Your settings live in whichever browser you opened it in.
 
-### Lively is free
+### Make it your desktop background
 
-Lively Wallpaper is free and open source.
+**1. Download [coy-pond-cabin-setup.zip](coy-pond-cabin-setup.zip)**, then
+right-click it and choose **Extract All**. The files need to sit next to each
+other, so don't run it from inside the zip.
 
-## Sound
+**2. Double-click `Install Coy Pond Cabin.bat`** and follow what it says.
 
-If the cabin is silent, open Lively's settings and look under **Audio** for
-*"Play audio only when desktop is focused"*.The setup script turns it off for you.
+It installs [Lively Wallpaper](https://apps.microsoft.com/store/detail/9NTM2QC6QWS7)
+if you don't already have it, adds the cabin, and opens Lively. Click the
+**Coy Pond Cabin** tile, press **Win+D** to see your desktop, and start
+clicking things.
+
+Windows may say it protected your PC, because the script came from the
+internet rather than a shop. Click **More info**, then **Run anyway**.
+`setup-cabin.ps1` is plain text you can read in Notepad first.
+
+Lively is free and open source. There are paid look-alikes on the Microsoft
+Store — the real one costs nothing.
+
+What you install is small: a loader that points at the hosted page. The cabin
+itself stays on the web, so you get updates without reinstalling anything.
+
+#### Already have Lively?
+
+Skip the script. Open Lively, click the **+** tile at the top left, paste this
+into the URL box and press the arrow beside it:
+
+```
+https://faerumi.github.io/coypondcabin/
+```
+
+Then right-click the new tile and choose **Set as wallpaper**.
+
+### If it's silent
+
+Lively mutes wallpapers when another window is in front. Open Lively's
+**Settings** → **Wallpaper**, and turn off
+*"Play audio only when desktop is focused"*.
+
+### If it's paused in games
+
+Lively stops wallpapers while a fullscreen app is running, which saves
+your framerate. It picks back up when you return to the desktop. Change it
+under **Settings** → **Performance** if you'd rather it kept going.
 
 ## It needs internet
 
-The page is hosted here on GitHub Pages, so the version you installed stays
-up to date on its own.
+The page lives on GitHub Pages rather than local to your pc. 
+Nothing to reinstall.
 
 ## Credits and licence
 

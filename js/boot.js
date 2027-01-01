@@ -64,7 +64,30 @@
     stage.style.transform =
       "translate(" + offX + "px," + offY + "px) scale(" + scale + ")";
     document.documentElement.style.setProperty("--inv", (1 / scale).toFixed(4));
+    updateFillPrompt();
   }
+
+  function updateFillPrompt() {
+    var btn = $("fillbtn");
+    if (!btn) { return; }
+    var want = STAGE_W / STAGE_H;
+    var have = window.innerWidth / window.innerHeight;
+    var off = Math.abs(have - want) / want;
+    var show = MODE === "live" && !document.fullscreenElement &&
+               document.fullscreenEnabled && off > 0.03;
+    btn.classList.toggle("on", show);
+  }
+
+  (function wireFillPrompt() {
+    var btn = $("fillbtn");
+    if (!btn) { return; }
+    btn.addEventListener("click", function () {
+      var el = document.documentElement;
+      var ask = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (ask) { try { ask.call(el); } catch (e) {} }
+    });
+    document.addEventListener("fullscreenchange", updateFillPrompt);
+  })();
 
   function setMode() {
     document.body.classList.toggle("edit", MODE === "edit");

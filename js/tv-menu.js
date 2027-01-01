@@ -460,6 +460,7 @@
         }));
       }
       body.appendChild(row("Random Channel", function () { tvRandomChannel(); }));
+      body.appendChild(row("Channel Library", function () { menuGo("tv-library"); }, true));
 
       var showTvFavs = (channels.tv || []).length
                        ? tvSection("tv-favs", "Favorite Channels", body) : false;
@@ -507,9 +508,6 @@
         r2.appendChild(x2);
         body.appendChild(r2);
       });
-
-      body.appendChild(row("Channel Library", function () { menuGo("tv-library"); }, true));
-
 
     } else if (view === "tv-library") {
       if (!library.tv && !libBroken.tv) {
