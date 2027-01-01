@@ -161,5 +161,12 @@
     });
     window.addEventListener("error", function (ev) { add("crash", [ev.message]); });
     window.addEventListener("unhandledrejection", function (ev) { add("reject", [ev.reason]); });
+    var wheels = 0;
+    window.addEventListener("wheel", function (ev) {
+      wheels++;
+      add("log", ["wheel #" + wheels + " dy=" + Math.round(ev.deltaY) +
+                  " over " + (ev.target && ev.target.id ? ev.target.id : ev.target && ev.target.className)]);
+    }, { passive: true, capture: true });
     add("log", ["debug overlay on - build " + BUILD]);
+    add("log", ["scroll the wheel over a menu: no 'wheel' line means Lively isn't forwarding it"]);
   })();

@@ -158,9 +158,12 @@
     streamEl.volume = volume["radio-volume"];
     streamEl.src = (entry.alts && entry.alts[somaHost]) || entry.url;
     if (fromList && entry.uuid) { rbReportPlay(entry.uuid); }
+    var gen = ++playGen;
     var pr = streamEl.play();
     if (pr && pr.catch) {
       pr.catch(function (err) {
+        if (gen !== playGen) { return; }
+        if (err && err.name === "AbortError") { return; }
         if (err && err.name === "NotAllowedError") {
           clearTimeout(streamEl._stall);
           waitingForGesture = true;
@@ -172,6 +175,7 @@
       });
     }
     streamEl._stall = setTimeout(function () {
+      if (gen !== playGen) { return; }
       if (streamEl.readyState > 0 || !radioOn) { return; }
       stationFailed("nothing after 15s");
     }, 15000);
@@ -179,7 +183,7 @@
     if (menuIsOpen()) { menuRender(); }
   }
 
-  var somaFails = 0, somaHost = 0;
+  var somaFails = 0, somaHost = 0, playGen = 0;
   var oneOffStation = false;
   var currentStation = null;
 
