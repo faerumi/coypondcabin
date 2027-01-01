@@ -894,7 +894,7 @@
   }
 
   setTimeout(checkForUpdate, 20000);
-  setInterval(checkForUpdate, 15 * 60 * 1000);
+  setInterval(checkForUpdate, 12 * 60 * 60 * 1000);
 
   var DIM_STORE = "cottage.brightness.v1";
   var MAX_DIM = 0.88;
