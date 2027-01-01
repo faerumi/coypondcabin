@@ -1,6 +1,6 @@
 # Coy Pond Cabin
 
-Interactive art that can be used as a desktop background or [in-browser](https://faerumi.github.io/coypondcabin/). Dedicated to [Mohan_Coy](https://www.twitch.tv/mohan_coy) and the Coy Pond
+Interactive art that can be used as a [desktop background](https://github.com/faerumi/coypondcabin#make-it-your-desktop-background) or [in-browser](https://faerumi.github.io/coypondcabin/). Dedicated to [Mohan_Coy](https://www.twitch.tv/mohan_coy) and the Coy Pond
 
 Have fun clicking around!
 
@@ -8,7 +8,7 @@ Have fun clicking around!
 
 ## Set it up
 
-If you want to use it as your desktop background, I have a script you can run for speedy setup. See the section below 'Make it your desktop background'.
+If you want to use it as your desktop background, I have a script you can run for speedy setup. See the section [below](https://github.com/faerumi/coypondcabin#make-it-your-desktop-background)
 
 ### But I just want to run it in-browser
 
