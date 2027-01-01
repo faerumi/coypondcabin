@@ -1,0 +1,135 @@
+  .hit {
+    position: absolute;
+    z-index: 3;
+    cursor: pointer;
+    background: transparent;
+  }
+
+  body.live .hit::after {
+    content: "";
+    position: absolute;
+    inset: -26%;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center,
+                rgba(255, 198, 110, 0.00) 0%,
+                rgba(255, 198, 110, 0.00) 50%,
+                rgba(255, 198, 110, 0.20) 68%,
+                rgba(252, 176, 62, 0.09) 83%,
+                rgba(250, 165, 50, 0.00) 100%);
+    opacity: 0;
+    transition: opacity 200ms ease, transform 200ms ease;
+    transform: scale(0.94);
+  }
+  body.live .hit:hover::after { opacity: 1; transform: scale(1); }
+  body.live .hit:active::after {
+    opacity: 1;
+    transform: scale(1.04);
+    background: radial-gradient(ellipse at center,
+                rgba(255, 214, 132, 0.00) 0%,
+                rgba(255, 214, 132, 0.00) 46%,
+                rgba(255, 206, 120, 0.34) 66%,
+                rgba(253, 184, 70, 0.15) 82%,
+                rgba(250, 165, 50, 0.00) 100%);
+  }
+
+  body.live #tv-screen { cursor: default; pointer-events: none; }
+  body.live.embed-showing #tv-screen {
+    cursor: default;
+    pointer-events: none;
+  }
+  body.live:has(#tv-shell.menu) #tv-screen,
+  body.live:has(#tv-shell.note) #tv-screen {
+    cursor: default;
+    pointer-events: none;
+  }
+  body.live #tv-screen::after,
+  body.live #tv-screen:hover::after { display: none; }
+
+  .tip {
+    position: absolute;
+    z-index: 8;
+    pointer-events: none;
+    padding: 5px 9px 6px;
+    background: linear-gradient(180deg, #3a2420, #241513);
+    border: 1px solid #c87a3c;
+    border-radius: 6px;
+    color: #f7e6c9;
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: .015em;
+    white-space: nowrap;
+    box-shadow:
+      0 0 0 2px #150c0e,
+      0 4px 14px rgba(0, 0, 0, 0.62),
+      0 0 16px rgba(255, 168, 78, 0.26),
+      inset 0 1px 0 rgba(255, 221, 173, 0.17);
+    opacity: 0;
+    transform: translateY(7px);
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+  .tip.on { opacity: 1; transform: none; }
+  .tip::after {
+    content: "";
+    position: absolute;
+    left: 50%; bottom: -5px;
+    margin-left: -5px;
+    border: 5px solid transparent;
+    border-top-color: #c87a3c;
+    border-bottom: 0;
+  }
+  .tip.below::after {
+    bottom: auto; top: -5px;
+    border-top: 0;
+    border-bottom: 5px solid #c87a3c;
+  }
+
+  .toast {
+    position: absolute;
+    z-index: 8;
+    max-width: 320px;
+    padding: 7px 11px 8px;
+    background: linear-gradient(180deg, #3a2420, #241513);
+    border: 1px solid #c87a3c;
+    border-radius: 7px;
+    color: #f7e6c9;
+    font-size: 13px; line-height: 1.35;
+    box-shadow:
+      0 0 0 2px #150c0e,
+      0 5px 18px rgba(0, 0, 0, 0.65),
+      0 0 20px rgba(255, 168, 78, 0.3);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 160ms ease, transform 160ms ease;
+    pointer-events: none;
+    display: none;
+    cursor: pointer;
+  }
+  .toast.on { opacity: 1; transform: none; display: block; }
+  body.live .toast.on { pointer-events: auto; }
+  .toast:hover { border-color: #ffc06a; }
+
+  #credits {
+    position: absolute;
+    left: 500px; top: 652px; width: 300px;
+    box-sizing: border-box;
+    padding: 13px 18px;
+    background: radial-gradient(ellipse at center,
+      rgba(6, 4, 3, 0.8) 0%, rgba(6, 4, 3, 0.72) 42%, rgba(6, 4, 3, 0) 76%);
+    display: none;
+    pointer-events: none;
+    z-index: 6;
+    font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    font-style: italic;
+    font-size: 18px;
+    line-height: 1.5;
+    letter-spacing: .03em;
+    text-align: center;
+    white-space: pre;
+    color: #ffd98a;
+    text-shadow:
+      0 0 4px rgba(255, 190, 110, 0.85),
+      0 0 11px rgba(255, 168, 78, 0.5),
+      0 1px 2px rgba(40, 18, 6, 0.7);
+  }
+  #credits.on { display: block; }

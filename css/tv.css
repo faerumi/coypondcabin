@@ -1,0 +1,348 @@
+  #dim {
+    position: absolute; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: multiply;
+    background: radial-gradient(ellipse 72% 78% at 50% 48%,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(154, 158, 196, 1) 55%,
+      rgba(26, 27, 58, 1) 100%);
+    transition: opacity 120ms linear;
+  }
+  #dim.art {
+    background: #fff url("../assets/vignette.png") center/100% 100% no-repeat;
+  }
+
+  #tv-shell {
+    position: absolute;
+    z-index: 2;
+    overflow: hidden;
+    background: #05070a;
+    border-radius: 10px;
+    display: none;
+  }
+  #tv-shell.on { display: block; }
+  #twitch-fit {
+    position: absolute; left: 0; top: 0;
+    width: 640px; height: 360px;
+    transform-origin: 0 0;
+    display: none;
+  }
+  #tv-shell.twitch #twitch-fit { display: block; }
+  #tv-shell.twitch #tv-video { display: none; }
+  #yt-fit {
+    position: absolute; left: 0; top: 0;
+    width: 640px; height: 360px;
+    transform-origin: 0 0;
+    display: none;
+  }
+  #tv-shell.youtube #yt-fit { display: block; }
+  #tv-shell.youtube #tv-video { display: none; }
+  #yt-box, #yt-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  #tvmenu {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    background: rgba(10, 8, 12, 0.93);
+    color: #f7e6c9;
+    font-size: calc(12px * var(--ui)); line-height: 1.3;
+    z-index: 5;
+  }
+  #tv-shell.menu #tvmenu { display: flex; }
+  #tvmenu .mhead {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 7px;
+    border-bottom: 1px solid rgba(255, 198, 120, 0.3);
+    background: linear-gradient(180deg, #3a2420, #241513);
+  }
+  #tvmenu .mhead span { flex: 1; letter-spacing: .07em; text-transform: uppercase; }
+  #tvmenu .mhead button {
+    width: 18px; height: 18px; padding: 0;
+    border: 1px solid rgba(255, 198, 120, 0.45);
+    border-radius: 4px;
+    background: #1d1214; color: #f7e6c9;
+    font-size: calc(13px * var(--ui)); line-height: 1; cursor: pointer;
+  }
+  #tvmenu .mhead button:hover { border-color: #ffc06a; background: #2e1d18; }
+  #tvmenu .mhead button[disabled] { opacity: .3; cursor: default; }
+  #mbody { flex: 1; overflow-y: auto; padding: 4px 0; }
+  #mbody, #src-body { cursor: grab; scrollbar-width: thin; }
+  #mbody.grabbing, #src-body.grabbing { cursor: grabbing; }
+  #mbody::-webkit-scrollbar { width: 7px; }
+  #mbody::-webkit-scrollbar-thumb { background: #6b4a2c; border-radius: 4px; }
+
+  #mbody .item {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 9px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 220, 170, 0.07);
+  }
+  #mbody .item:hover { background: rgba(255, 168, 78, 0.14); }
+  #mbody .item .lbl { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #mbody .item .chev { opacity: .55; }
+  #mbody .sec {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 9px 4px;
+    cursor: pointer;
+    color: #d9bb90;
+    font-size: calc(10px * var(--ui)); letter-spacing: .09em; text-transform: uppercase;
+    border-bottom: 1px solid rgba(255, 198, 120, 0.22);
+    background: rgba(255, 168, 78, 0.07);
+  }
+  #mbody .sec:hover { background: rgba(255, 168, 78, 0.15); color: #ffc06a; }
+  #mbody .sec .lbl { flex: 1; }
+  #mbody .sec .caret { width: 9px; }
+  #mbody .sec .count { opacity: .7; }
+  #mbody .item .count {
+    margin-left: auto; padding-right: 8px;
+    opacity: .55; font-size: calc(11px * var(--ui));
+  }
+  #mbody .item .live, #mbody .item .vod {
+    flex: none;
+    padding: 1px 5px 2px;
+    border-radius: 3px;
+    font-size: calc(9px * var(--ui)); letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  #mbody .item .live { background: #c0392b; color: #fff2ea; }
+  #mbody .item .vod { border: 1px solid rgba(255,198,120,.45); color: #d9bb90; }
+  #mbody .item .x {
+    flex: none;
+    width: 16px; height: 16px;
+    border: 1px solid rgba(255, 198, 120, 0.45);
+    border-radius: 4px;
+    background: #1d1214; color: #f7e6c9;
+    font-size: calc(11px * var(--ui)); line-height: 1;
+    padding: 0; cursor: pointer;
+    visibility: hidden;
+  }
+  #mbody .item:hover .x { visibility: visible; }
+  #mbody .item .x:hover { border-color: #ff8f6a; color: #ffb08f; }
+  #mbody .item.confirm { background: rgba(255, 120, 80, 0.14); }
+  #mbody .item.confirm .ask { flex: 1; }
+  #mbody .item .yes, #mbody .item .no {
+    flex: none; padding: 2px 8px;
+    border: 1px solid rgba(255, 198, 120, 0.5);
+    border-radius: 4px;
+    background: #2e1d18; color: #f7e6c9;
+    font: inherit; font-size: calc(11px * var(--ui)); cursor: pointer;
+  }
+  #mbody .item .yes:hover { border-color: #ff8f6a; }
+  #mbody .item.now .lbl { color: #ffc06a; }
+  #mbody .box {
+    width: 13px; height: 13px; flex: none;
+    border: 1px solid rgba(255, 198, 120, 0.6);
+    border-radius: 3px;
+    display: grid; place-items: center;
+    font-size: calc(10px * var(--ui)); line-height: 1;
+  }
+  #mbody .box.on { background: #c87a3c; border-color: #ffc06a; color: #1d1214; }
+  #mbody .note { padding: 7px 9px; opacity: .72; font-size: 11px; }
+  #mbody .form { padding: 8px 9px; display: flex; gap: 5px; }
+  #mbody .form input {
+    flex: 1; min-width: 0;
+    padding: 4px 6px;
+    border: 1px solid rgba(255, 198, 120, 0.4);
+    border-radius: 4px;
+    background: #140d11; color: #f7e6c9;
+    font: inherit;
+  }
+  #mbody .form button {
+    padding: 4px 9px;
+    border: 1px solid rgba(255, 198, 120, 0.5);
+    border-radius: 4px;
+    background: #2e1d18; color: #f7e6c9;
+    font: inherit; cursor: pointer;
+  }
+  #mbody .form button:hover { border-color: #ffc06a; }
+  #mbody .slider { padding: 10px 10px 4px; }
+  #mbody .slider .lab {
+    display: flex; justify-content: space-between;
+    margin-bottom: 7px; opacity: .85;
+  }
+  #mbody .slider .lab b { font-weight: 400; color: #ffc06a; font-variant-numeric: tabular-nums; }
+  #mbody .slider .reset {
+    margin-left: 7px;
+    width: 16px; height: 16px;
+    padding: 0;
+    border: 1px solid rgba(255, 198, 120, 0.45);
+    border-radius: 4px;
+    background: #1d1214; color: #f7e6c9;
+    font-size: calc(11px * var(--ui)); line-height: 1; cursor: pointer;
+  }
+  #mbody .slider .reset:hover { border-color: #ffc06a; color: #ffc06a; }
+  #mbody .slider .lab .right { display: flex; align-items: center; }
+  #mbody .slider.muted .lab { opacity: .45; }
+
+  #mbody .slider input[type=range] {
+    width: 100%; margin: 0; accent-color: #c87a3c; cursor: pointer;
+  }
+
+  #mbody .bar { display: flex; gap: 6px; padding: 7px 9px 3px; }
+  #mbody .bar button {
+    flex: 1; padding: 3px 0;
+    border: 1px solid rgba(255, 198, 120, 0.35);
+    border-radius: 4px;
+    background: #1d1214; color: #f7e6c9;
+    font: inherit; font-size: calc(11px * var(--ui)); cursor: pointer;
+  }
+  #mbody .bar button:hover { border-color: #ffc06a; }
+
+  #twitch-box, #twitch-box iframe {
+    width: 100%; height: 100%; border: 0; display: block;
+  }
+
+  #fsbtn {
+    position: absolute;
+    right: 4%; bottom: 5%;
+    width: 11%; aspect-ratio: 1;
+    min-width: 16px;
+    max-width: 44px;
+    padding: 0;
+    border: 1px solid rgba(255, 220, 170, 0.5);
+    border-radius: 4px;
+    background: rgba(12, 9, 14, 0.62) center/58% no-repeat;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f7e6c9'%3E%3Cpath d='M3 3h7v2.4H5.4V10H3V3zm11 0h7v7h-2.4V5.4H14V3zM3 14h2.4v4.6H10V21H3v-7zm15.6 0H21v7h-7v-2.4h4.6V14z'/%3E%3C/svg%3E");
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 160ms ease;
+    display: none;
+    z-index: 4;
+  }
+  body.live #tv-shell.on:not(.note):not(.menu) #fsbtn { display: block; }
+  /* An embed's own fullscreen button expands the iframe, which leaves this
+     page out of it and so cannot be framed. Ours is laid directly over theirs
+     -- bottom right of the player, where both put it -- so the click lands
+     here and the set goes fullscreen instead of the iframe. */
+  body.live #tv-shell.twitch #fsbtn,
+  body.live #tv-shell.youtube #fsbtn {
+    max-width: none;
+    min-width: 0;
+    background-color: #0b0809;
+    background-size: 62%;
+    border-color: rgba(255, 220, 170, 0.75);
+    border-radius: 3px;
+  }
+  body.fs #fsbtn {
+    opacity: 1;
+    width: 44px; height: 44px;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f7e6c9'%3E%3Cpath d='M9.6 3H12v7H5V7.6h4.6V3zM12 14v7H9.6v-4.6H5V14h7zm2.4 0H21v2.4h-4.6V21H14v-7h.4zM14 3h2.4v4.6H21V10h-7V3z'/%3E%3C/svg%3E");
+  }
+  body.fs #tv-shell #fsbtn { display: block !important; }
+  body.live #tv-shell:hover #fsbtn { opacity: 1; }
+  #fsbtn:hover { border-color: #ffc06a; background-color: rgba(30, 20, 14, 0.85); }
+
+  #tv-video {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #05070a;
+  }
+  #tv-shell::after {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%,
+      rgba(150, 200, 255, 0.07), rgba(0, 0, 0, 0.3) 85%);
+  }
+
+  #tv-note {
+    position: absolute; inset: 0;
+    display: none;
+    place-items: center;
+    padding: 6%;
+    text-align: center;
+    background: #05070a;
+    color: #ffb347;
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-shadow: 0 0 6px rgba(255, 150, 60, 0.55);
+    z-index: 2;
+  }
+  #tv-shell.note #tv-note { display: grid; }
+  #tv-shell.note #tv-video,
+  #tv-shell.note #twitch-fit,
+  #tv-shell.note #yt-fit { display: none; }
+  #tv-note.tuning span::after {
+    content: "";
+    animation: tuning 1.2s steps(4, end) infinite;
+  }
+  @keyframes tuning {
+    0%   { content: ""; }
+    25%  { content: "."; }
+    50%  { content: ".."; }
+    75%  { content: "..."; }
+  }
+
+  body.fs #tv-shell {
+    background:
+      radial-gradient(ellipse at 50% 8%, rgba(255, 214, 160, 0.18), transparent 55%),
+      linear-gradient(168deg, #c8642f 0%, #a9451f 34%, #7c2f16 72%, #4a1c0e 100%);
+    border-radius: 3.2vmin;
+    box-shadow: inset 0 0 6vmin rgba(0, 0, 0, 0.55);
+  }
+  body.fs #tv-shell::before {
+    content: "";
+    position: absolute;
+    inset: 3.4vmin;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 2.2vmin;
+    background: linear-gradient(170deg, #241613, #120a08);
+    box-shadow:
+      inset 0 0.22vmin 0 rgba(255, 206, 158, 0.16),
+      inset 0 -0.22vmin 0 rgba(0, 0, 0, 0.75),
+      0 0 0 0.22vmin rgba(0, 0, 0, 0.5),
+      0 0.5vmin 2vmin rgba(0, 0, 0, 0.6);
+  }
+  body.fs #tv-video,
+  body.fs #twitch-fit,
+  body.fs #yt-fit {
+    position: relative;
+    z-index: 2;
+    border-radius: 1.2vmin;
+  }
+  body.fs #tv-video {
+    width: calc(100% - 11vmin);
+    height: calc(100% - 11vmin);
+    margin: 5.5vmin;
+  }
+  /* The same tube edge for every source, so the set looks like one object
+     whether it is showing a clip, a live channel or an embed. */
+  body.fs #tv-video,
+  body.fs #twitch-fit,
+  body.fs #yt-fit {
+    box-shadow:
+      0 0 0 0.25vmin rgba(0, 0, 0, 0.9),
+      0 0 3vmin rgba(255, 170, 90, 0.10);
+  }
+  body.fs #twitch-fit,
+  body.fs #yt-fit { overflow: hidden; }
+  body.fs #tv-shell::after {
+    z-index: 3;
+    border-radius: 3.2vmin;
+    background:
+      repeating-linear-gradient(to bottom,
+        rgba(0, 0, 0, 0.14) 0, rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px, transparent 3px),
+      radial-gradient(ellipse at 50% 45%,
+        rgba(170, 210, 255, 0.045), rgba(0, 0, 0, 0.40) 94%);
+  }
+  body.fs #tv-note,
+  body.fs #tvmenu {
+    inset: 5.5vmin;
+    border-radius: 1.2vmin;
+    z-index: 4;
+  }
+  body.fs #fsbtn { z-index: 5; }
+  #mbody .split {
+    height: 1px;
+    margin: 7px 14px;
+    background: linear-gradient(to right, transparent,
+      rgba(255, 190, 120, 0.28) 15%, rgba(255, 190, 120, 0.28) 85%, transparent);
+  }
