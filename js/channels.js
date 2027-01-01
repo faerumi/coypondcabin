@@ -5,15 +5,15 @@
   try { ytShut = JSON.parse(localStorage.getItem(YT_SHUT_STORE) || "{}") || {}; } catch (e) {}
 
   var SOMA_PRESETS = [
-    { label: "Nightwave Plaza",  url: "https://radio.plaza.one/ogg" },
-    { label: "Anon.FM",          url: "https://icecast.anon.fm/radio" },
+    { label: "Nightwave Plaza",  url: "https://radio.plaza.one/ogg", codec: "OGG" },
     { label: "Yumi Co. Radio",   url: "https://yumicoradio.net/stream" },
-    { label: "Gensokyo Radio",   url: "https://stream.gensokyoradio.net/3" },
+    { label: "Gensokyo Radio",   url: "https://stream.gensokyoradio.net/2", codec: "OGG" },
     { label: "Only Hits K-Pop",  url: "https://kpop.onlyhit.us/play" },
     { label: "Heart 80s",        url: "https://media-ssl.musicradio.com/Heart80sMP3" },
     { label: "80s Drive",        url: "https://samcloud.spacial.com/api/listen?sid=111415&m=sc&rid=293634&t=ssl?&80sradio128mp3stereo44" },
     { label: "Magic Radio UK",   url: "https://stream-mz.hellorayo.co.uk/magicnational.mp3?direct=true" },
-    { label: "Club Hits 2000s",  url: "https://radio.retrolan.party:8000/radio.mp3" }
+    { label: "Club Hits 2000s",  url: "https://radio.retrolan.party:8000/radio.mp3" },
+    { label: "Anon.FM",          url: "https://icecast.anon.fm/radio" }
   ];
 
   var CH_STORE = "cottage.channels.v1";
@@ -120,6 +120,53 @@
       console.log("dropped " + (before - channels.soma.length) + " retired station(s)");
     }
     setStorageFlag(DROP_STORE);
+  })();
+
+  var REMOUNT_STORE = "cottage.remount.v1";
+  (function moveToWorkingMounts() {
+    if (storageFlag(REMOUNT_STORE)) { return; }
+    var moved = { "https://stream.gensokyoradio.net/3": "https://stream.gensokyoradio.net/2" };
+    var changed = 0;
+    channels.soma.forEach(function (q) {
+      if (!moved[q.url]) { return; }
+      q.url = moved[q.url];
+      q.alts = [q.url];
+      changed++;
+    });
+    if (changed) {
+      saveChannels();
+      console.log("moved " + changed + " station(s) to a mount that plays here");
+    }
+    setStorageFlag(REMOUNT_STORE);
+  })();
+
+  var SOMAORDER_STORE = "cottage.somaorder.v1";
+  (function matchStationOrder() {
+    if (storageFlag(SOMAORDER_STORE)) { return; }
+    var order = SOMA_PRESETS.map(function (q) { return q.url; });
+    var preset = [], added = [];
+    channels.soma.forEach(function (q) {
+      (order.indexOf(q.url) > -1 ? preset : added).push(q);
+    });
+    preset.sort(function (a, b) { return order.indexOf(a.url) - order.indexOf(b.url); });
+    channels.soma = preset.concat(added);
+    if (somaIdx >= channels.soma.length) { somaIdx = 0; }
+    saveChannels();
+    setStorageFlag(SOMAORDER_STORE);
+  })();
+
+  var TVORDER_STORE = "cottage.tvorder.v2";
+  (function matchBroadcastOrder() {
+    if (storageFlag(TVORDER_STORE)) { return; }
+    var order = TV_BROADCASTS.map(function (q) { return q.url; });
+    var preset = [], added = [];
+    channels.tv.forEach(function (c) {
+      (order.indexOf(c.url) > -1 ? preset : added).push(c);
+    });
+    preset.sort(function (a, b) { return order.indexOf(a.url) - order.indexOf(b.url); });
+    channels.tv = preset.concat(added);
+    saveChannels();
+    setStorageFlag(TVORDER_STORE);
   })();
 
   var RETIRED_STORE = "cottage.retired.v3";

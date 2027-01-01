@@ -78,6 +78,7 @@
   var VOLUME_FOR = { "tv-volume": "TV volume", "radio-volume": "Radio volume" };
 
   var TV_BROADCASTS = [
+    { label: "MUSIC BOX Classic", url: "https://dash2.antik.sk/live/mb_classic/index.m3u8" },
     { label: "Retro Plus TV",    url: "https://video06.logicahost.com.br/aretroplustv01/aretroplustv01/playlist.m3u8", uuid: "48a95457-66dd-4c6a-9462-72a1cd929446" },
     { label: "RetroStrange TV",  url: "https://live.retrostrange.com/hls/stream.m3u8", uuid: "cb1f3f15-61c8-4d14-9906-f6bfb88d4ba4" },
     { label: "Now Rock",         url: "https://lightning-now90s-samsungnz.amagi.tv/playlist.m3u8" },
@@ -85,7 +86,6 @@
     { label: "Now 80s",          url: "https://lightning-now80s-samsunguk.amagi.tv/playlist.m3u8" },
     { label: "Now 70s",          url: "https://lightning-now70s-samsungnz.amagi.tv/playlist.m3u8" },
     { label: "MUGEN Radio",      url: "https://mugenradio.com/hls/live.m3u8", uuid: "d266dca3-e9dc-4764-921e-8d26a9d8b309" },
-    { label: "MUSIC BOX Classic", url: "https://dash2.antik.sk/live/mb_classic/index.m3u8" },
     { label: "BBC News",         url: "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8" }
   ];
 

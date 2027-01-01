@@ -139,34 +139,3 @@
   if (video.readyState >= 2) { hideFallback(); }
   var p = video.play();
   if (p && p.catch) { p.catch(function () {}); }
-
-  (function debugOverlay() {
-    if (location.search.indexOf("debug") < 0) { return; }
-    var box = document.createElement("div");
-    box.id = "debuglog";
-    document.body.appendChild(box);
-    var lines = [];
-    function add(kind, args) {
-      var text = Array.prototype.map.call(args, function (a) {
-        if (a && a.message) { return a.message; }
-        return typeof a === "object" ? JSON.stringify(a) : String(a);
-      }).join(" ");
-      lines.push(kind + "  " + text);
-      if (lines.length > 18) { lines.shift(); }
-      box.textContent = lines.join("\n");
-    }
-    ["log", "warn", "error"].forEach(function (k) {
-      var was = console[k];
-      console[k] = function () { add(k, arguments); was.apply(console, arguments); };
-    });
-    window.addEventListener("error", function (ev) { add("crash", [ev.message]); });
-    window.addEventListener("unhandledrejection", function (ev) { add("reject", [ev.reason]); });
-    var wheels = 0;
-    window.addEventListener("wheel", function (ev) {
-      wheels++;
-      add("log", ["wheel #" + wheels + " dy=" + Math.round(ev.deltaY) +
-                  " over " + (ev.target && ev.target.id ? ev.target.id : ev.target && ev.target.className)]);
-    }, { passive: true, capture: true });
-    add("log", ["debug overlay on - build " + BUILD]);
-    add("log", ["scroll the wheel over a menu: no 'wheel' line means Lively isn't forwarding it"]);
-  })();

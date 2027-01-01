@@ -60,10 +60,6 @@
   #srcbox .head button:disabled { opacity: 0; pointer-events: none; }
   #srcbox .head button:hover { background: rgba(255, 180, 90, 0.3); }
   #src-body { max-height: 420px; overflow-y: auto; }
-  #src-body::-webkit-scrollbar { width: 9px; }
-  #src-body::-webkit-scrollbar-thumb {
-    background: rgba(200, 122, 60, 0.5); border-radius: 4px;
-  }
   #srcbox .sub {
     display: flex; align-items: center; gap: 7px;
     color: #c79a6e; font-size: calc(13px * var(--ui)); line-height: 1;
@@ -72,13 +68,7 @@
     cursor: pointer;
   }
   #srcbox .sub:hover { color: #e8b483; }
-  #srcbox .sub .caret { width: 10px; font-size: 13px; line-height: 1; }
-  #srcbox .tick {
-    width: 18px; height: 18px; flex: 0 0 18px;
-    border: 1px solid rgba(255, 200, 120, 0.5); border-radius: 4px;
-    color: #ffc878; font-size: calc(13px * var(--ui)); line-height: 17px; text-align: center;
-  }
-  #srcbox .tick.on { background: rgba(255, 180, 90, 0.26); }
+  #srcbox .sub .caret { width: calc(13px * var(--ui)); font-size: calc(13px * var(--ui)); line-height: 1; }
   #srcbox .opt .x {
     width: 20px; color: #c08a6a; font-size: calc(16px * var(--ui)); line-height: 1;
     text-align: center; opacity: 0; cursor: pointer;
@@ -110,9 +100,9 @@
   }
 
   #srcbox .opt.lost .lbl { opacity: 0.45; font-style: italic; }
-  #srcbox .opt.lost .lbl::after { content: " \00b7 lost"; font-size: 11px; }
+  #srcbox .opt.lost .lbl::after { content: " \00b7 lost"; font-size: calc(12px * var(--ui)); }
   #mbody .item.lost .lbl { opacity: 0.45; font-style: italic; }
-  #mbody .item.lost .lbl::after { content: " \00b7 lost"; font-size: 11px; }
+  #mbody .item.lost .lbl::after { content: " \00b7 lost"; font-size: calc(12px * var(--ui)); }
   #srcbox .opt {
     display: flex; align-items: center; gap: 10px;
     padding: 10px 15px;
@@ -122,7 +112,14 @@
   }
   #srcbox .opt:hover { background: rgba(255, 180, 90, 0.14); color: #fff0d8; }
   #srcbox .opt .lbl { flex: 1; }
-  #srcbox .opt .mark { color: #ffc878; font-size: 16px; }
+  #srcbox .opt .mark {
+    color: #ffc878;
+    font-size: calc(16px * var(--ui));
+    line-height: 1;
+    margin-left: auto;
+    padding-left: 8px;
+  }
+  #srcbox .opt .mark.chevron { font-size: calc(26px * var(--ui)); }
   #srcbox .opt.now { color: #ffc878; }
   #srcbox .note {
     padding: 7px 15px 2px;
@@ -132,7 +129,7 @@
   #vol .head {
     display: flex; justify-content: space-between; align-items: baseline;
     color: #f7e6c9;
-    font-size: 11px; line-height: 1;
+    font-size: calc(12px * var(--ui)); line-height: 1;
     letter-spacing: .06em; text-transform: uppercase;
     margin-bottom: 8px;
   }
@@ -174,4 +171,19 @@
     margin: 7px 14px;
     background: linear-gradient(to right, transparent,
       rgba(255, 190, 120, 0.28) 15%, rgba(255, 190, 120, 0.28) 85%, transparent);
+  }
+
+  /* Three kinds of row, so a heading, a thing that happens and a thing that
+     opens are told apart at a glance. */
+  #srcbox .opt.action, #mbody .item.action {
+    color: #ffd6a0;
+    background: linear-gradient(to right, rgba(255, 168, 78, 0.12), rgba(255, 168, 78, 0.02));
+    box-shadow: inset 3px 0 0 rgba(255, 168, 78, 0.55);
+  }
+  #srcbox .opt.action:hover, #mbody .item.action:hover {
+    background: linear-gradient(to right, rgba(255, 168, 78, 0.24), rgba(255, 168, 78, 0.06));
+  }
+  #srcbox .opt.nav .lbl, #mbody .item.nav .lbl {
+    color: #d7bfa4;
+    letter-spacing: .035em;
   }

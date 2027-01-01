@@ -68,9 +68,9 @@
   function hideTip() { tip.classList.remove("on"); }
 
   var UI_STORE = "cottage.uiscale.v2";
-  var DEFAULT_UI = 130;
+  var DEFAULT_UI = 110;
   var MIN_UI = 80;
-  var MAX_UI = 160;
+  var MAX_UI = 140;
   var uiScale = DEFAULT_UI;
   try {
     var savedUi = parseFloat(localStorage.getItem(UI_STORE));

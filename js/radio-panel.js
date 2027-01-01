@@ -7,14 +7,14 @@
 
   function srcRow(label, opts) {
     opts = opts || {};
-    var d = el("div", "opt" + (opts.now ? " now" : ""));
-    if (opts.tick !== undefined) {
-      var t = el("div", "tick" + (opts.tick ? " on" : ""), opts.tick ? "\u2713" : "");
-      t.addEventListener("click", function (ev) { ev.stopPropagation(); opts.onTick(); });
-      d.appendChild(t);
-    }
+    var d = el("div", "opt" + (opts.now ? " now" : "") +
+               (opts.mark === "\u203a" ? " nav" : "") +
+               (opts.kind ? " " + opts.kind : ""));
     d.appendChild(el("span", "lbl", label));
-    if (opts.mark) { d.appendChild(el("span", "mark", opts.mark)); }
+    if (opts.mark) {
+      d.appendChild(el("span",
+        "mark" + (opts.mark === "\u203a" ? " chevron" : ""), opts.mark));
+    }
     if (opts.onClick) { d.addEventListener("click", opts.onClick); }
     return d;
   }
@@ -102,10 +102,12 @@
 
       if (channels.soma.length) {
         body.appendChild(srcRow("Random Favorite", {
+          kind: "action",
           onClick: function () { stationRandom(); srcRender(); }
         }));
       }
       body.appendChild(srcRow("Random Station", {
+        kind: "action",
         onClick: function () {
           randomBusy = true;
           srcRender();
@@ -115,7 +117,7 @@
           libLoad("radio", function () {
             randomBusy = false;
             var pool = SOMA_PRESETS.map(function (q) {
-              return { name: q.label, url: q.url, uuid: null };
+              return { name: q.label, url: q.url, uuid: null, codec: q.codec };
             }).concat(library.radio || []);
             if (!pool.length) {
               randomNote = "Couldn't reach the directory";
@@ -128,7 +130,7 @@
             var st = choices[Math.floor(Math.random() * choices.length)];
             randomNote = "";
             playStation({ label: st.name, url: st.url,
-                          alts: [st.url], uuid: st.uuid });
+                          alts: [st.url], uuid: st.uuid, codec: st.codec });
             if (st.uuid) { rbReportPlay(st.uuid); }
             srcRender();
           });
@@ -277,7 +279,7 @@
         var r = srcRow(st.name, {
           now: playing,
           onClick: function () {
-            playStation({ label: st.name, url: st.url, alts: [st.url], uuid: st.uuid });
+            playStation({ label: st.name, url: st.url, alts: [st.url], uuid: st.uuid, codec: st.codec });
             rbReportPlay(st.uuid);
             srcRender();
           }
@@ -288,7 +290,7 @@
         star.addEventListener("click", function (ev) {
           ev.stopPropagation();
           if (fav) { return; }
-          channels.soma.push({ label: st.name, url: st.url, alts: [st.url], uuid: st.uuid });
+          channels.soma.push({ label: st.name, url: st.url, alts: [st.url], uuid: st.uuid, codec: st.codec });
           saveChannels();
           srcRender();
         });
@@ -311,18 +313,10 @@
         }
       }));
       if (!srcSection("clips", "Clips", body)) { return; }
-      body.appendChild(el("div", "note",
-        "Tap a name to play it. Untick to leave it out of Next and Random."));
       var now = (onTracks && radioOn) ? RADIO_TRACKS[radioIdx] : null;
       RADIO_TRACKS.forEach(function (name) {
         body.appendChild(srcRow(prettify(name), {
           now: name === now,
-          tick: isOn("radio", name),
-          onTick: function () {
-            enabled.radio[name] = !isOn("radio", name);
-            saveEnabled();
-            srcRender();
-          },
           onClick: function () {
             setRadioSource("tracks");
             radioPlay(RADIO_TRACKS.indexOf(name));
@@ -353,15 +347,23 @@
 
   function dragScroll(el) {
     var down = false, startY = 0, startTop = 0, moved = 0;
+    var onBar = false, barTested = false;
     el.addEventListener("pointerdown", function (ev) {
       var box = el.getBoundingClientRect();
-      if (ev.clientX > box.left + el.clientWidth) { down = false; return; }
+      onBar = ev.clientX > box.left + el.clientWidth;
+      barTested = false;
       down = true; moved = 0;
       startY = ev.clientY;
       startTop = el.scrollTop;
     });
     el.addEventListener("pointermove", function (ev) {
       if (!down) { return; }
+      if (onBar && !barTested) {
+        barTested = true;
+        if (el.scrollTop !== startTop) { down = false; return; }
+        startY = ev.clientY;
+        startTop = el.scrollTop;
+      }
       var dy = ev.clientY - startY;
       if (Math.abs(dy) > 9) {
         moved = Math.abs(dy);
@@ -377,10 +379,46 @@
     el.addEventListener("click", function (ev) {
       if (moved > 12) { ev.stopPropagation(); ev.preventDefault(); moved = 0; }
     }, true);
+    var edgeTimer = null, edgeDir = 0;
+    el.addEventListener("pointermove", function (ev) {
+      var box = el.getBoundingClientRect();
+      var zone = Math.min(34, box.height * 0.2);
+      var y = ev.clientY - box.top;
+      var dir = 0;
+      if (el.scrollHeight > el.clientHeight + 4) {
+        if (y < zone) { dir = -1; }
+        else if (y > box.height - zone) { dir = 1; }
+      }
+      if (dir === edgeDir) { return; }
+      edgeDir = dir;
+      clearInterval(edgeTimer);
+      if (dir) {
+        edgeTimer = setInterval(function () { el.scrollTop += dir * 13; }, 40);
+      }
+    });
+    var hint = document.createElement("div");
+    hint.className = "scrollhint";
+    hint.textContent = "\u25be";
+    if (el.parentNode) { el.parentNode.appendChild(hint); }
+    function syncHint() {
+      hint.classList.toggle("on",
+        el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+    }
+    el.addEventListener("scroll", syncHint);
+    if (window.MutationObserver) {
+      new MutationObserver(syncHint).observe(el, { childList: true, subtree: true });
+    }
+    setTimeout(syncHint, 400);
+
+    function edgeStop() { edgeDir = 0; clearInterval(edgeTimer); }
+    el.addEventListener("pointerleave", edgeStop);
+    el.addEventListener("pointerdown", edgeStop);
+
     el.addEventListener("wheel", function (ev) {
       el.scrollTop += ev.deltaY;
       ev.preventDefault();
     }, { passive: false });
+
   }
 
   function nudgeVolumeTimer() {

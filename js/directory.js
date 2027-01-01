@@ -195,7 +195,8 @@
             if (!c) { return; }
             out.push({ name: (st.name || "Station").trim().slice(0, 48),
                        url: st.url_resolved, uuid: st.stationuuid,
-                       cat: c, country: st.country || "" });
+                       cat: c, country: st.country || "",
+                       codec: (st.codec || "").toUpperCase() });
           });
           var before = library[kind] ? library[kind].length : 0;
           library[kind] = out;

@@ -47,8 +47,8 @@
     if (text != null) { e.textContent = text; }
     return e;
   }
-  function row(label, onClick, chev) {
-    var d = el("div", "item");
+  function row(label, onClick, chev, kind) {
+    var d = el("div", "item" + (chev ? " nav" : "") + (kind ? " " + kind : ""));
     d.appendChild(el("span", "lbl", label));
     if (chev) { d.appendChild(el("span", "chev", "\u203a")); }
     d.addEventListener("click", onClick);
@@ -66,28 +66,8 @@
       ? (tvSource === "clips" && tvOn ? TV_CLIPS[tvIdx] : null)
       : (radioOn ? RADIO_TRACKS[radioIdx] : null);
 
-    var anyOn = list.some(function (n) { return isOn(kind, n); });
-    var bar = el("div", "bar");
-    var tog = el("button", null, anyOn ? "Turn all off" : "Turn all on");
-    tog.addEventListener("click", function () {
-      list.forEach(function (n) { enabled[kind][n] = !anyOn; });
-      saveEnabled(); tvBag = []; menuRender();
-    });
-    bar.appendChild(tog);
-    body.appendChild(bar);
-
-    body.appendChild(el("div", "note",
-      "Tick to let a track come up on its own. Tap the name to play it now."));
-
     list.forEach(function (name, i) {
       var d = el("div", "item" + (name === playingName ? " now" : ""));
-      var box = el("div", "box" + (isOn(kind, name) ? " on" : ""), isOn(kind, name) ? "\u2713" : "");
-      box.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        enabled[kind][name] = !isOn(kind, name);
-        saveEnabled(); tvBag = []; menuRender();
-      });
-      d.appendChild(box);
       d.appendChild(el("span", "lbl", prettify(name)));
       d.addEventListener("click", function () {
         if (kind === "tv") {
@@ -457,9 +437,9 @@
           var pick = favs[Math.floor(Math.random() * favs.length)];
           tvBroadcast(pick, "fav");
           menuRender();
-        }));
+        }, false, "action"));
       }
-      body.appendChild(row("Random Channel", function () { tvRandomChannel(); }));
+      body.appendChild(row("Random Channel", function () { tvRandomChannel(); }, false, "action"));
       body.appendChild(row("Channel Library", function () { menuGo("tv-library"); }, true));
 
       var showTvFavs = (channels.tv || []).length

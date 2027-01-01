@@ -5,29 +5,15 @@
   var tvEl = $("tv-video");
   var tvShell = $("tv-shell");
 
-  var EN_STORE = "cottage.enabled.v1";
-  var enabled = { tv: {}, radio: {} };
-  try {
-    var se = JSON.parse(localStorage.getItem(EN_STORE) || "null");
-    if (se && se.tv && se.radio) { enabled = se; }
-  } catch (e) {}
-  function saveEnabled() {
-    try { localStorage.setItem(EN_STORE, JSON.stringify(enabled)); } catch (e) {}
-  }
-  function isOn(kind, name) { return enabled[kind][name] !== false; }
   function listOf(kind) { return kind === "tv" ? TV_CLIPS : RADIO_TRACKS; }
   function onIdx(kind) {
     var l = listOf(kind), out = [];
-    for (var i = 0; i < l.length; i++) { if (isOn(kind, l[i])) { out.push(i); } }
+    for (var i = 0; i < l.length; i++) { out.push(i); }
     return out;
   }
   function nextOn(kind, i) {
     var l = listOf(kind);
-    for (var n = 1; n <= l.length; n++) {
-      var j = (i + n) % l.length;
-      if (isOn(kind, l[j])) { return j; }
-    }
-    return -1;
+    return l.length ? (i + 1) % l.length : -1;
   }
 
   var radioFails = 0, tvFails = 0;
@@ -50,7 +36,8 @@
     clearTimeout(streamEl._stall);
     somaFails = 0;
     somaHost = 0;
-    try { streamEl.pause(); streamEl.removeAttribute("src"); streamEl.load(); } catch (e) {}
+    mseStop();
+      try { streamEl.pause(); streamEl.removeAttribute("src"); streamEl.load(); } catch (e) {}
     console.log("station search stopped: " + why);
   }
 
@@ -156,9 +143,22 @@
     radioEl.pause();
     clearTimeout(streamEl._stall);
     streamEl.volume = volume["radio-volume"];
-    streamEl.src = (entry.alts && entry.alts[somaHost]) || entry.url;
+    var streamUrl = (entry.alts && entry.alts[somaHost]) || entry.url;
     if (fromList && entry.uuid) { rbReportPlay(entry.uuid); }
     var gen = ++playGen;
+    mseStop();
+    if ((handFeedEnv || mseWanted[streamUrl]) && mseUsable() && !servesOgg(entry)) {
+      console.log("station:", entry.label, streamUrl, "(fed in by hand)");
+      msePlay(streamUrl, gen);
+      streamEl._stall = setTimeout(function () {
+        if (gen !== playGen) { return; }
+        if (streamEl.readyState > 0 || !radioOn) { return; }
+        stationFailed("nothing after 15s");
+      }, 15000);
+      if (menuIsOpen()) { menuRender(); }
+      return;
+    }
+    streamEl.src = streamUrl;
     var pr = streamEl.play();
     if (pr && pr.catch) {
       pr.catch(function (err) {
@@ -177,15 +177,114 @@
     streamEl._stall = setTimeout(function () {
       if (gen !== playGen) { return; }
       if (streamEl.readyState > 0 || !radioOn) { return; }
-      stationFailed("nothing after 15s");
-    }, 15000);
+      stationFailed("nothing after " + (handFeedEnv ? "15s" : "3.5s"));
+    }, handFeedEnv ? 15000 : 3500);
     console.log("station:", entry.label, entry.url);
     if (menuIsOpen()) { menuRender(); }
   }
 
   var somaFails = 0, somaHost = 0, playGen = 0;
+  var mseCtl = null, mseWanted = {};
+  var HANDFEED_STORE = "cottage.handfeed.v1";
+  var handFeedEnv = false;
+  try { handFeedEnv = localStorage.getItem(HANDFEED_STORE) === "1"; } catch (e) {}
   var oneOffStation = false;
   var currentStation = null;
+
+  function servesOgg(entry) {
+    var c = ((entry && entry.codec) || "").toUpperCase();
+    return c.indexOf("OGG") > -1 || c.indexOf("VORBIS") > -1 || c.indexOf("OPUS") > -1;
+  }
+
+  function mseUsable() {
+    return !!window.MediaSource && MediaSource.isTypeSupported("audio/mpeg");
+  }
+
+  function mseStop() {
+    if (!mseCtl) { return; }
+    try { mseCtl.abort(); } catch (e) {}
+    mseCtl = null;
+  }
+
+  function msePlay(url, gen) {
+    mseStop();
+    var ctl = new AbortController();
+    mseCtl = ctl;
+    fetch(url, { cache: "no-store", signal: ctl.signal }).then(function (r) {
+      if (gen !== playGen) { return; }
+      var ct = (r.headers.get("content-type") || "").toLowerCase();
+      var type = ct.indexOf("mpeg") > -1 ? "audio/mpeg"
+               : (ct.indexOf("aac") > -1 ? "audio/aac" : "");
+      if (!type || !MediaSource.isTypeSupported(type)) {
+        console.log("station: " + (ct || "unknown type") + " goes to the player as usual");
+        try { r.body.cancel(); } catch (e) {}
+        mseCtl = null;
+        handToPlayer(url);
+        return;
+      }
+      var ms = new MediaSource();
+      streamEl.src = URL.createObjectURL(ms);
+      streamEl.play().catch(function (err) {
+        if (err && err.name === "NotAllowedError") {
+          waitingForGesture = true;
+          showToast("radio-onoff", "Click anywhere to start the radio");
+        }
+      });
+      ms.addEventListener("sourceopen", function () {
+        if (gen !== playGen) { return; }
+        var sb;
+        try {
+          sb = ms.addSourceBuffer(type);
+          sb.mode = "sequence";
+        } catch (e) {
+          return stationFailed("MediaSource " + e.name);
+        }
+        var queue = [];
+        function pump() {
+          if (sb.updating || !queue.length || gen !== playGen) { return; }
+          var ranges = sb.buffered;
+          if (ranges.length && streamEl.currentTime - ranges.start(0) > 180) {
+            try { sb.remove(ranges.start(0), streamEl.currentTime - 60); return; } catch (e) {}
+          }
+          try { sb.appendBuffer(queue.shift()); } catch (e) {
+            if (e.name === "QuotaExceededError") { queue.length = 0; }
+          }
+        }
+        sb.addEventListener("updateend", pump);
+        var reader = r.body.getReader();
+        (function read() {
+          reader.read().then(function (res) {
+            if (res.done || gen !== playGen || ctl.signal.aborted) { return; }
+            queue.push(res.value);
+            pump();
+            read();
+          }).catch(function () {});
+        })();
+      });
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") { return; }
+      if (gen !== playGen) { return; }
+      console.log("station: its bytes are not readable from here (" +
+                  (err && err.name) + ") - using the player");
+      mseCtl = null;
+      handToPlayer(url);
+    });
+  }
+
+  function handToPlayer(url) {
+    try {
+      streamEl.pause();
+      streamEl.removeAttribute("src");
+      streamEl.load();
+    } catch (e) {}
+    streamEl.src = url;
+    streamEl.play().catch(function (err) {
+      if (err && err.name === "NotAllowedError") {
+        waitingForGesture = true;
+        showToast("radio-onoff", "Click anywhere to start the radio");
+      }
+    });
+  }
 
   function stationFailed(why) {
     if (!streamEl.paused && streamEl.readyState >= 2 && !streamEl.error) {
@@ -197,6 +296,7 @@
       somaFails = 0; somaHost = 0; searching = false;
       clearTimeout(streamEl._stall);
       radioOn = false;
+      mseStop();
       try { streamEl.pause(); streamEl.removeAttribute("src"); streamEl.load(); } catch (e) {}
       console.warn("station: the random pick would not play - " + why);
       if (srcOpen) {
@@ -209,6 +309,19 @@
     }
     var list = channels.soma, cur = list[somaIdx] || {};
     console.warn("station: " + why + " - " + (cur.label || "?"));
+    var failedUrl = currentStation &&
+      ((currentStation.alts && currentStation.alts[somaHost]) || currentStation.url);
+    if (failedUrl && !mseWanted[failedUrl] && mseUsable() &&
+        /nothing after|code 4|NotSupported/.test(why)) {
+      mseWanted[failedUrl] = true;
+      if (!handFeedEnv) {
+        handFeedEnv = true;
+        try { localStorage.setItem(HANDFEED_STORE, "1"); } catch (e) {}
+        console.warn("station: this browser will not stream radio by itself - " +
+                     "feeding the bytes in from now on");
+      }
+      return softSkip(function () { playStation(currentStation); }, "radio");
+    }
     if (cur.alts && somaHost < cur.alts.length - 1) {
       somaHost++;
       console.warn("station: trying alternate " + somaHost);
@@ -245,6 +358,7 @@
       // and play on, with the panel insisting nothing was on.
       cancelSkips("radio");
       clearTimeout(streamEl._stall);
+      mseStop();
       try { streamEl.pause(); streamEl.removeAttribute("src"); streamEl.load(); } catch (e) {}
       currentStation = null;
       if (srcOpen) { srcRender(); }
@@ -275,7 +389,7 @@
   }
 
   function radioRandom() {
-    var pool = RADIO_TRACKS.filter(function (n) { return isOn("radio", n); });
+    var pool = RADIO_TRACKS;
     if (!pool.length) {
       radioOn = false; radioEl.pause();
       warnEmpty("radio", "radio-switch");
@@ -311,7 +425,7 @@
     var j = nextOn("radio", radioIdx);
     if (j < 0) {
       radioOn = false; radioEl.pause();
-      console.warn("radio: every track is unticked");
+      console.warn("radio: no tracks to play");
       if (fromClick) { warnEmpty("radio", "radio-switch"); }
       return;
     }
@@ -319,14 +433,9 @@
     if (fromClick) { announceNowPlaying(); }
   }
   function radioStart() {
-    if (!isOn("radio", RADIO_TRACKS[radioIdx])) {
-      var j = nextOn("radio", radioIdx);
-      if (j < 0) {
-        console.warn("radio: every track is unticked");
-        warnEmpty("radio", "radio-onoff");
-        return;
-      }
-      radioIdx = j;
+    if (!RADIO_TRACKS.length) {
+      warnEmpty("radio", "radio-onoff");
+      return;
     }
     radioPlay(radioIdx);
   }

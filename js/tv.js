@@ -64,8 +64,12 @@
     var twFit = $("twitch-fit");
 
     if (document.fullscreenElement === tvShell) {
-      var b = tvShell.getBoundingClientRect();
+      tvShell.style.left = "";
+      tvShell.style.top = "";
+      tvShell.style.width = "";
+      tvShell.style.height = "";
       tvShell.style.transform = "";
+      var b = tvShell.getBoundingClientRect();
       sizeTvNote();
       // Inset by the same 5.5vmin the video uses, so the embeds sit inside
       // the cabinet rather than painting over it. vmin is the shorter side of
@@ -75,6 +79,27 @@
         f.style.width = Math.round(b.width - pad * 2) + "px";
         f.style.height = Math.round(b.height - pad * 2) + "px";
         f.style.margin = pad + "px";
+        f.style.transform = "none";
+      });
+      placeFsButton();
+      return;
+    }
+
+    if (TV_SIZE_FRAC[tvMode]) {
+      var frac = TV_SIZE_FRAC[tvMode];
+      var pw = Math.round(STAGE_W * frac);
+      var ph = frac === 1 ? STAGE_H : Math.round(pw * 9 / 16);
+      tvShell.style.left = Math.round((STAGE_W - pw) / 2) + "px";
+      tvShell.style.top = Math.round((STAGE_H - ph) / 2) + "px";
+      tvShell.style.width = pw + "px";
+      tvShell.style.height = ph + "px";
+      tvShell.style.transform = "";
+      sizeTvNote();
+      var ppad = Math.round(5.5 * Math.min(pw, ph) / 100);
+      [twFit, $("yt-fit")].forEach(function (f) {
+        f.style.width = (pw - ppad * 2) + "px";
+        f.style.height = (ph - ppad * 2) + "px";
+        f.style.margin = ppad + "px";
         f.style.transform = "none";
       });
       placeFsButton();
@@ -275,7 +300,7 @@
 
   function tvNext() {
     var j = nextOn("tv", tvIdx);
-    if (j < 0) { tvOn = false; hideShellIfIdle(); console.warn("tv: every clip is unticked"); return; }
+    if (j < 0) { tvOn = false; hideShellIfIdle(); console.warn("tv: no clips to play"); return; }
     tvPlay(j);
   }
 
@@ -292,32 +317,109 @@
     tvFromMenu = false;
     if (!tvBag.length) { refillBag(); }
     if (!tvBag.length) {
-      console.warn("tv: every clip is unticked");
+      console.warn("tv: no clips to play");
       if (fromClick) { warnEmpty("tv", "tv-random"); }
       return;
     }
     tvPlay(tvBag.shift());
   }
+  var TV_SIZE_FRAC = { medium: 0.55, large: 0.8, full: 1 };
+  var TV_SIZE_ROWS = [["default", "Default"], ["medium", "Medium"],
+                      ["large", "Large"], ["full", "Fullscreen"]];
+  var tvMode = "default";
+  var sizeMenuTimer = null;
+
+  function applyTvSize(mode) {
+    if (document.fullscreenElement === tvShell) {
+      document.exitFullscreen();
+    }
+    tvMode = mode;
+    tvShell.classList.toggle("popped", !!TV_SIZE_FRAC[mode]);
+    placeTvScreen();
+  }
+
+  function renderSizeMenu() {
+    var box = $("tvsizes");
+    if (!box) { return; }
+    box.innerHTML = "";
+    TV_SIZE_ROWS.forEach(function (pair) {
+      var row = document.createElement("div");
+      row.className = "size" + (tvMode === pair[0] ? " now" : "");
+      var tick = document.createElement("span");
+      tick.className = "tick";
+      tick.textContent = "\u2713";
+      var label = document.createElement("span");
+      label.textContent = pair[1];
+      row.appendChild(tick);
+      row.appendChild(label);
+      row.addEventListener("pointerdown", function (ev) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        applyTvSize(pair[0]);
+        renderSizeMenu();
+        hideSizeMenu();
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function hideSizeMenu() {
+    clearTimeout(sizeMenuTimer);
+    var box = $("tvsizes");
+    if (box) { box.classList.remove("on"); }
+  }
+
+  function showSizeMenu() {
+    var box = $("tvsizes");
+    var btn = $("fsbtn");
+    if (!box || !btn) { return; }
+    renderSizeMenu();
+    box.classList.add("on");
+    // Measured from where the button actually sits, not its inline styles -
+    // without them the menu anchored to the shell edge and the cabinet's
+    // bezel clipped it.
+    var sb = tvShell.getBoundingClientRect();
+    var bb = btn.getBoundingClientRect();
+    var ui = parseFloat(getComputedStyle(document.documentElement)
+                        .getPropertyValue("--ui")) || 1;
+    var shellW = tvShell.offsetWidth || 325;
+    box.style.fontSize =
+      Math.round(Math.max(11, Math.min(18, shellW * 0.028)) * ui) + "px";
+    var k = sb.width && tvShell.offsetWidth ? sb.width / tvShell.offsetWidth : 1;
+    box.style.right = Math.round((sb.right - bb.right) / k) + "px";
+    box.style.bottom = Math.round((sb.bottom - bb.bottom) / k + bb.height / k + 9) + "px";
+    clearTimeout(sizeMenuTimer);
+  }
+
+  function hideSizeMenuSoon() {
+    clearTimeout(sizeMenuTimer);
+    sizeMenuTimer = setTimeout(hideSizeMenu, 420);
+  }
+
   (function wireFullscreen() {
     var btn = $("fsbtn");
     btn.addEventListener("pointerdown", function (ev) {
       ev.stopPropagation();
       ev.preventDefault();
-      if (document.fullscreenElement === tvShell) {
-        document.exitFullscreen();
-        return;
-      }
-      var target = tvShell;
-      var go = target.requestFullscreen || target.webkitRequestFullscreen;
-      if (go) {
-        var pr = go.call(target);
-        if (pr && pr.catch) {
-          pr.catch(function (e) { console.warn("fullscreen refused:", e && e.message); });
-        }
-      } else if (tvEl.webkitEnterFullscreen) {
-        tvEl.webkitEnterFullscreen();
-      }
+      showSizeMenu();
     });
+    var closeBtn = $("tvclose");
+    if (closeBtn) {
+      closeBtn.addEventListener("pointerdown", function (ev) {
+        ev.stopPropagation();
+        ev.preventDefault();
+        applyTvSize("default");
+        hideSizeMenu();
+        renderSizeMenu();
+      });
+    }
+    btn.addEventListener("pointerenter", showSizeMenu);
+    btn.addEventListener("pointerleave", hideSizeMenuSoon);
+    var box = $("tvsizes");
+    if (box) {
+      box.addEventListener("pointerenter", function () { clearTimeout(sizeMenuTimer); });
+      box.addEventListener("pointerleave", hideSizeMenuSoon);
+    }
   }());
 
   var ytPlayer = null, ytLoading = false, ytQueue = [];
@@ -763,7 +865,7 @@
     if (tvSource === "youtube") { ytSavePosition(); }
     var j = nextOn("tv", tvIdx);
     if (j < 0) {
-      console.warn("tv: every clip is unticked");
+      console.warn("tv: no clips to play");
       if (fromClick) { warnEmpty("tv", "tv-next"); }
       return;
     }
@@ -776,7 +878,16 @@
     tvPlay(i);
   }
 
-  function markEmbed(on) { document.body.classList.toggle("embed-showing", !!on); }
+  function markEmbed(on) {
+    document.body.classList.toggle("embed-showing", !!on);
+    // Every source change passes through here, but before the new source is
+    // settled, so the open menu is repainted a tick later.
+    if (!menuIsOpen()) { return; }
+    clearTimeout(markEmbed._paint);
+    markEmbed._paint = setTimeout(function () {
+      if (menuIsOpen()) { menuRender(); }
+    }, 80);
+  }
 
   function leaveEmbeds() {
     markEmbed(false);
