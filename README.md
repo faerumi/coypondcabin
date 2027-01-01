@@ -18,7 +18,7 @@ Your settings live in whichever browser you opened it in.
 
 ### Make it your desktop background
 
-**1. Download [coy-pond-cabin-setup.zip](coy-pond-cabin-setup.zip)**, then
+**1. Download [coy-pond-cabin-setup.zip](https://github.com/faerumi/coypondcabin/raw/main/coy-pond-cabin-setup.zip)**, then
 right-click it and choose **Extract All**. The files need to sit next to each
 other, so don't run it from inside the zip.
 
