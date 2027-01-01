@@ -464,6 +464,17 @@
     somaFails = 0; somaHost = 0;
     clearTimeout(streamEl._stall);
   }
+  // Nothing outside this file may start the radio. A host that resumes a
+  // suspended wallpaper by playing its media elements would otherwise bring
+  // the radio back after it had been switched off.
+  [streamEl, radioEl].forEach(function (el) {
+    el.addEventListener("play", function () {
+      if (radioOn) { return; }
+      this.pause();
+      console.warn("radio: something tried to start it while it was off");
+    });
+  });
+
   streamEl.addEventListener("loadedmetadata", streamAlive);
   streamEl.addEventListener("canplay", streamAlive);
   streamEl.addEventListener("playing", function () {

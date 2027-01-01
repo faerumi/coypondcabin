@@ -66,6 +66,11 @@
     a.el.dataset.amb = k;
     a.el.volume = a.gain;
     document.body.appendChild(a.el);
+    a.el.addEventListener("play", function () {
+      if (a.on) { return; }
+      this.pause();
+      this.currentTime = 0;
+    });
     a.el.addEventListener("error", function () {
       console.warn("ambient: could not load " + a.file);
     });
@@ -119,14 +124,25 @@
         var e = new Audio(SND + file);
         e.preload = "auto";
         e.dataset.amb = cfgKey;
-        document.body.appendChild(e);
+        // Deliberately left out of the document. A host that resumes a
+        // suspended wallpaper by playing every media element it can find
+        // would otherwise start all of these at once.
+        e.asked = false;
+        e.addEventListener("play", function () {
+          if (this.asked) { return; }
+          this.pause();
+          this.currentTime = 0;
+        });
+        e.addEventListener("ended", function () { this.asked = false; });
         pools[file].list.push(e);
       }
     }
     if (cfg && cfg.solo) {
       Object.keys(pools).forEach(function (f) {
         pools[f].list.forEach(function (e) {
-          if (e.dataset.amb === cfgKey && !e.paused) { e.pause(); e.currentTime = 0; }
+          if (e.dataset.amb !== cfgKey) { return; }
+          e.asked = false;
+          if (!e.paused) { e.pause(); e.currentTime = 0; }
         });
       });
     }
@@ -135,9 +151,10 @@
     try {
       el2.volume = cfg ? cfg.gain : 0.7;
       el2.currentTime = 0;
+      el2.asked = true;
       var pr = el2.play();
-      if (pr && pr.catch) { pr.catch(function () {}); }
-    } catch (err) {}
+      if (pr && pr.catch) { pr.catch(function () { el2.asked = false; }); }
+    } catch (err) { el2.asked = false; }
   }
   function playRandomOneShot(cfgKey) {
     var cfg = AMBIENT[cfgKey];

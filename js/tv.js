@@ -933,6 +933,35 @@
       tvRandom(true);
     }
   }
+  tvEl.addEventListener("play", function () {
+    if (tvOn) { return; }
+    this.pause();
+    console.warn("tv: something tried to start it while it was off");
+  });
+
+  // The embeds are cross-origin, so their playback cannot be intercepted the
+  // way the video and audio elements can. Their iframes stay loaded while the
+  // set is off, so anything that resumes them is put back here instead.
+  setInterval(function () {
+    if (tvOn) { return; }
+    if (ytPlayer && ytPlayer.getPlayerState && ytPlayer.pauseVideo) {
+      try {
+        if (ytPlayer.getPlayerState() === 1) {
+          ytPlayer.pauseVideo();
+          console.warn("tv: youtube started itself while the set was off");
+        }
+      } catch (e) {}
+    }
+    if (twitchPlayer && twitchPlayer.isPaused && twitchPlayer.pause) {
+      try {
+        if (!twitchPlayer.isPaused()) {
+          twitchPlayer.pause();
+          console.warn("tv: twitch started itself while the set was off");
+        }
+      } catch (e) {}
+    }
+  }, 2000);
+
   tvEl.addEventListener("playing", function () {
     tvTuned();
     tvFails = 0; clearTimeout(tvEl._stall);
