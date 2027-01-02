@@ -1,17 +1,5 @@
   "use strict";
 
-  (function freshStart() {
-    var KEY = "cottage.reset.v2";
-    try {
-      if (localStorage.getItem(KEY)) { return; }
-      Object.keys(localStorage).forEach(function (k) {
-        if (k.indexOf("cottage.") === 0) { localStorage.removeItem(k); }
-      });
-      localStorage.setItem(KEY, "1");
-      console.log("fresh start: saved settings cleared");
-    } catch (e) {}
-  })();
-
   var MODE = "live";
 
   var STAGE_W = 2560, STAGE_H = 1440;

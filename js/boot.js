@@ -139,3 +139,17 @@
   if (video.readyState >= 2) { hideFallback(); }
   var p = video.play();
   if (p && p.catch) { p.catch(function () {}); }
+
+  (function keepSettings() {
+    if (!navigator.storage || !navigator.storage.persist) { return; }
+    navigator.storage.persisted().then(function (already) {
+      if (already) {
+        console.log("settings: storage is already marked to keep");
+        return;
+      }
+      navigator.storage.persist().then(function (granted) {
+        console.log("settings: asked to keep storage - " +
+                    (granted ? "granted" : "refused, it may be cleared"));
+      }).catch(function () {});
+    }).catch(function () {});
+  })();
