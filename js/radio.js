@@ -467,11 +467,15 @@
   // Nothing outside this file may start the radio. A host that resumes a
   // suspended wallpaper by playing its media elements would otherwise bring
   // the radio back after it had been switched off.
-  [streamEl, radioEl].forEach(function (el) {
-    el.addEventListener("play", function () {
-      if (radioOn) { return; }
+  // Each element may only sound when the radio is on AND that source is the
+  // one chosen. Checking "is the radio on" alone let a station resume on top
+  // of a playing Mohan track, since both are true at once.
+  [[streamEl, "soma"], [radioEl, "tracks"]].forEach(function (pair) {
+    pair[0].addEventListener("play", function () {
+      if (radioOn && radioSource === pair[1]) { return; }
       this.pause();
-      console.warn("radio: something tried to start it while it was off");
+      console.warn("radio: " + pair[1] + " tried to start while the radio was " +
+                   (radioOn ? "on " + radioSource : "off"));
     });
   });
 
@@ -497,12 +501,12 @@
     if (srcOpen) { srcRender(); }
   });
   radioEl.addEventListener("ended", function () {
-    if (!radioOn) { return; }
+    if (!radioOn || radioSource !== "tracks") { return; }
     radioNext();
   });
   radioEl.addEventListener("error", function () {
     if (!radioEl.error) { return; }
     if (radioEl.error.code === 3) { return; }
-    if (!radioOn) { return; }
+    if (!radioOn || radioSource !== "tracks") { return; }
     failSkip(radioEl, "cannot play", RADIO_TRACKS[radioIdx], radioNext);
   });

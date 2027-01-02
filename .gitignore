@@ -18,3 +18,9 @@ desktop.ini
 
 # Pre-split copy of the single-file build, kept on disk as a reference only
 *.bak
+
+# The demo recording and the copy cut down for GitHub's 10 MB video limit.
+# The one in the README is hosted by GitHub itself, uploaded through the web
+# editor, so neither belongs in the repository.
+assets/coypondcabin_preview.mp4
+coypondcabin-demo.mp4

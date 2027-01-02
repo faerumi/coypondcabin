@@ -933,30 +933,37 @@
       tvRandom(true);
     }
   }
+  // The set has three sources sharing one screen, and only the chosen one
+  // may be heard. Asking "is the TV on" alone let a clip resume underneath a
+  // Twitch stream, since both were true at once.
   tvEl.addEventListener("play", function () {
-    if (tvOn) { return; }
+    if (tvOn && tvSource === "clips") { return; }
     this.pause();
-    console.warn("tv: something tried to start it while it was off");
+    console.warn("tv: clips tried to start while the set was " +
+                 (tvOn ? "on " + tvSource : "off"));
   });
 
   // The embeds are cross-origin, so their playback cannot be intercepted the
   // way the video and audio elements can. Their iframes stay loaded while the
   // set is off, so anything that resumes them is put back here instead.
   setInterval(function () {
-    if (tvOn) { return; }
-    if (ytPlayer && ytPlayer.getPlayerState && ytPlayer.pauseVideo) {
+    var wantYt = tvOn && tvSource === "youtube";
+    var wantTwitch = tvOn && tvSource === "twitch";
+    if (!wantYt && ytPlayer && ytPlayer.getPlayerState && ytPlayer.pauseVideo) {
       try {
         if (ytPlayer.getPlayerState() === 1) {
           ytPlayer.pauseVideo();
-          console.warn("tv: youtube started itself while the set was off");
+          console.warn("tv: youtube was sounding while the set was " +
+                       (tvOn ? "on " + tvSource : "off"));
         }
       } catch (e) {}
     }
-    if (twitchPlayer && twitchPlayer.isPaused && twitchPlayer.pause) {
+    if (!wantTwitch && twitchPlayer && twitchPlayer.isPaused && twitchPlayer.pause) {
       try {
         if (!twitchPlayer.isPaused()) {
           twitchPlayer.pause();
-          console.warn("tv: twitch started itself while the set was off");
+          console.warn("tv: twitch was sounding while the set was " +
+                       (tvOn ? "on " + tvSource : "off"));
         }
       } catch (e) {}
     }
