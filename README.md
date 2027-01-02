@@ -4,7 +4,9 @@ Interactive art that can be used as a [desktop background](https://github.com/fa
 
 Have fun clicking around!
 
-![cabin](assets/preview.png)
+https://github.com/user-attachments/assets/546ab9c4-7dab-46b8-9537-247cb6ef8222
+
+
 
 ## Set it up
 
